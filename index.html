@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>In-House vs Outsource: Marketing GTM Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAFAF7;
+    --surface: #FFFFFF;
+    --ink: #0E1116;
+    --ink-2: #3A4149;
+    --muted: #6B7280;
+    --line: #E6E4DE;
+    --line-strong: #C9C6BE;
+    --accent: #0F5D4E;
+    --accent-soft: #E8F1EE;
+    --warn: #8A5A00;
+    --warn-soft: #FBF3E1;
+    --shadow: 0 1px 2px rgba(14, 17, 22, 0.04), 0 8px 24px rgba(14, 17, 22, 0.05);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 48px 32px 80px;
+  }
+
+  header.brief {
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 28px;
+    margin-bottom: 40px;
+  }
+
+  .eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(28px, 3.4vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin: 0 0 12px;
+    color: var(--ink);
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .sub {
+    font-size: 15px;
+    color: var(--ink-2);
+    max-width: 640px;
+    margin: 0;
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; gap: 28px; }
+    .page { padding: 32px 20px 60px; }
+  }
+
+  /* ---------- Inputs ---------- */
+  .inputs {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px;
+    position: sticky;
+    top: 24px;
+  }
+
+  @media (max-width: 900px) {
+    .inputs { position: static; }
+  }
+
+  .inputs h2 {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 20px;
+  }
+
+  .field {
+    margin-bottom: 20px;
+  }
+
+  .field:last-of-type { margin-bottom: 0; }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .field .hint {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+
+  .input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .input-wrap .prefix,
+  .input-wrap .suffix {
+    position: absolute;
+    color: var(--muted);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+
+  .input-wrap .prefix { left: 12px; }
+  .input-wrap .suffix { right: 12px; }
+
+  .field input {
+    width: 100%;
+    padding: 10px 14px;
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    outline: none;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .field input.has-prefix { padding-left: 26px; }
+  .field input.has-suffix { padding-right: 44px; }
+
+  .field input:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .field input:hover:not(:focus) {
+    border-color: var(--ink-2);
+  }
+
+  /* Remove number input spinners */
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type=number] { -moz-appearance: textfield; }
+
+  /* ---------- Results ---------- */
+  .results {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .headline {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 36px 40px;
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+
+  @media (max-width: 640px) {
+    .headline {
+      grid-template-columns: 1fr;
+      padding: 28px 24px;
+      gap: 24px;
+    }
+    .headline .divider { display: none; }
+  }
+
+  .headline .divider {
+    width: 1px;
+    background: var(--line);
+    align-self: stretch;
+  }
+
+  .kpi-label {
+    font-family: 'Inter', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .kpi-value {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500;
+    font-size: clamp(38px, 5vw, 56px);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  .kpi-value.negative { color: #A83A3A; }
+
+  .kpi-caption {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+
+  /* ---------- Comparison ---------- */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 640px) {
+    .compare { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 28px;
+  }
+
+  .card .card-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .card .tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 2px;
+    background: var(--bg);
+    color: var(--ink-2);
+    border: 1px solid var(--line);
+  }
+
+  .card.outsource .tag {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-soft);
+  }
+
+  .card h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500;
+    font-size: 22px;
+    letter-spacing: -0.01em;
+    margin: 0 0 20px;
+    color: var(--ink);
+  }
+
+  .metric {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    gap: 12px;
+  }
+
+  .metric:last-child { border-bottom: none; }
+
+  .metric.headline-metric {
+    padding: 16px 0 20px;
+    border-bottom: 1px solid var(--line-strong);
+    margin-bottom: 6px;
+  }
+
+  .metric-label {
+    font-size: 13px;
+    color: var(--muted);
+    flex: 1;
+  }
+
+  .metric-value {
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .metric.headline-metric .metric-value {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 500;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---------- Footnote ---------- */
+  .footnote {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--line-strong);
+    border-radius: 3px;
+    padding: 18px 22px;
+    font-size: 13px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  .footnote strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .footnote ul {
+    margin: 8px 0 0;
+    padding-left: 18px;
+  }
+
+  .footnote li { margin-bottom: 4px; }
+
+  .warning {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: var(--warn-soft);
+    border: 1px solid #EED9A6;
+    border-radius: 3px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--warn);
+    margin-top: 12px;
+  }
+
+  .warning.hidden { display: none; }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="brief">
+      <div class="eyebrow">GTM Marketing Cost Model</div>
+      <h1>Hire in-house, or bring in a boutique? <em>Run the numbers.</em></h1>
+      <p class="sub">A working model for CMOs weighing a full-time GTM marketing manager against a fractional outsource team. Adjust the assumptions on the left. Results update instantly.</p>
+    </header>
+
+    <main>
+      <!-- INPUTS -->
+      <section class="inputs" aria-label="Assumptions">
+        <h2>Your Assumptions</h2>
+
+        <div class="field">
+          <label for="salary">Annual salary</label>
+          <div class="hint">Base compensation for the in-house hire.</div>
+          <div class="input-wrap">
+            <span class="prefix">$</span>
+            <input type="number" id="salary" class="has-prefix" min="0" step="1000" value="110000" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="hours">Working hours per week</label>
+          <div class="hint">Total scheduled hours.</div>
+          <div class="input-wrap">
+            <input type="number" id="hours" class="has-suffix" min="1" max="80" step="1" value="40" />
+            <span class="suffix">hrs</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="onboarding">Onboarding / education hours per week</label>
+          <div class="hint">Time spent ramping, training, or being managed.</div>
+          <div class="input-wrap">
+            <input type="number" id="onboarding" class="has-suffix" min="0" step="1" value="5" />
+            <span class="suffix">hrs</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="unproductive">Unproductive hours per week</label>
+          <div class="hint">Lunches, breaks, meetings that go nowhere, happy hours.</div>
+          <div class="input-wrap">
+            <input type="number" id="unproductive" class="has-suffix" min="0" step="1" value="6" />
+            <span class="suffix">hrs</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="retainer">Boutique retainer</label>
+          <div class="hint">Monthly cost of the outsource team.</div>
+          <div class="input-wrap">
+            <span class="prefix">$</span>
+            <input type="number" id="retainer" class="has-prefix has-suffix" min="0" step="500" value="8000" />
+            <span class="suffix">/ mo</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RESULTS -->
+      <section class="results" aria-label="Results">
+
+        <div class="headline">
+          <div>
+            <div class="kpi-label">Estimated annual savings</div>
+            <div class="kpi-value" id="kpi-savings">$0</div>
+            <div class="kpi-caption" id="kpi-savings-caption">TEC minus annual retainer.</div>
+          </div>
+          <div class="divider"></div>
+          <div>
+            <div class="kpi-label">Outsource ROI</div>
+            <div class="kpi-value" id="kpi-roi">0%</div>
+            <div class="kpi-caption">Return on every dollar spent on the boutique.</div>
+          </div>
+        </div>
+
+        <div class="warning hidden" id="warning">
+          Onboarding plus unproductive hours exceed weekly working hours. Productive time is being treated as zero.
+        </div>
+
+        <div class="compare">
+
+          <!-- IN-HOUSE -->
+          <article class="card in-house">
+            <div class="card-eyebrow">
+              <span class="tag">Option A</span>
+            </div>
+            <h3>In-House Hire</h3>
+
+            <div class="metric headline-metric">
+              <div class="metric-label">Total employment cost (TEC)</div>
+              <div class="metric-value" id="tec">$0</div>
+            </div>
+
+            <div class="metric">
+              <div class="metric-label">Salary loading</div>
+              <div class="metric-value">1.25x</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Paid hours per year</div>
+              <div class="metric-value" id="paid-hours">0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Productive hours per year</div>
+              <div class="metric-value" id="productive-hours">0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Effective hourly cost</div>
+              <div class="metric-value" id="hourly">$0</div>
+            </div>
+          </article>
+
+          <!-- OUTSOURCE -->
+          <article class="card outsource">
+            <div class="card-eyebrow">
+              <span class="tag">Option B</span>
+            </div>
+            <h3>Outsource Boutique</h3>
+
+            <div class="metric headline-metric">
+              <div class="metric-label">Annual cost</div>
+              <div class="metric-value" id="annual-retainer">$0</div>
+            </div>
+
+            <div class="metric">
+              <div class="metric-label">Monthly retainer</div>
+              <div class="metric-value" id="monthly-retainer">$0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Delta vs in-house TEC</div>
+              <div class="metric-value" id="delta">$0</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Cost as % of in-house TEC</div>
+              <div class="metric-value" id="pct-of-tec">0%</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Productive hours reclaimed</div>
+              <div class="metric-value" id="reclaimed">0</div>
+            </div>
+          </article>
+
+        </div>
+
+        <div class="footnote">
+          <strong>How the numbers work.</strong>
+          <ul>
+            <li>TEC = annual salary x 1.25 (covers taxes, benefits, tools, overhead).</li>
+            <li>Productive hours = (working hours - onboarding - unproductive) x 52 weeks.</li>
+            <li>Effective hourly cost = TEC / productive hours per year.</li>
+            <li>Annual savings = TEC minus annual retainer. ROI = savings / annual retainer.</li>
+          </ul>
+        </div>
+
+      </section>
+    </main>
+  </div>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  const inputs = {
+    salary: $('salary'),
+    hours: $('hours'),
+    onboarding: $('onboarding'),
+    unproductive: $('unproductive'),
+    retainer: $('retainer'),
+  };
+
+  const out = {
+    tec: $('tec'),
+    paidHours: $('paid-hours'),
+    productiveHours: $('productive-hours'),
+    hourly: $('hourly'),
+    monthlyRetainer: $('monthly-retainer'),
+    annualRetainer: $('annual-retainer'),
+    delta: $('delta'),
+    pctOfTec: $('pct-of-tec'),
+    reclaimed: $('reclaimed'),
+    kpiSavings: $('kpi-savings'),
+    kpiSavingsCaption: $('kpi-savings-caption'),
+    kpiRoi: $('kpi-roi'),
+    warning: $('warning'),
+  };
+
+  const fmtMoney = (n) => {
+    if (!isFinite(n)) return '$0';
+    const sign = n < 0 ? '-' : '';
+    const abs = Math.abs(Math.round(n));
+    return sign + '$' + abs.toLocaleString('en-US');
+  };
+
+  const fmtMoneyDecimal = (n) => {
+    if (!isFinite(n)) return '$0.00';
+    const sign = n < 0 ? '-' : '';
+    const abs = Math.abs(n);
+    return sign + '$' + abs.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  };
+
+  const fmtInt = (n) => {
+    if (!isFinite(n)) return '0';
+    return Math.round(n).toLocaleString('en-US');
+  };
+
+  const fmtPct = (n) => {
+    if (!isFinite(n)) return '0%';
+    return Math.round(n) + '%';
+  };
+
+  const num = (el) => {
+    const v = parseFloat(el.value);
+    return isFinite(v) ? Math.max(0, v) : 0;
+  };
+
+  function calc() {
+    const salary = num(inputs.salary);
+    const hours = num(inputs.hours);
+    const onboarding = num(inputs.onboarding);
+    const unproductive = num(inputs.unproductive);
+    const retainerMonthly = num(inputs.retainer);
+
+    const tec = salary * 1.25;
+    const paidHoursYear = hours * 52;
+    const productiveWeekly = Math.max(0, hours - onboarding - unproductive);
+    const productiveHoursYear = productiveWeekly * 52;
+    const hourly = productiveHoursYear > 0 ? tec / productiveHoursYear : 0;
+
+    const annualRetainer = retainerMonthly * 12;
+    const savings = tec - annualRetainer;
+    const roi = annualRetainer > 0 ? (savings / annualRetainer) * 100 : 0;
+    const pctOfTec = tec > 0 ? (annualRetainer / tec) * 100 : 0;
+
+    // Reclaimed = the hours the CMO no longer spends onboarding + all the unproductive time no longer paid for
+    const reclaimed = (onboarding + unproductive) * 52;
+
+    // Render
+    out.tec.textContent = fmtMoney(tec);
+    out.paidHours.textContent = fmtInt(paidHoursYear) + ' hrs';
+    out.productiveHours.textContent = fmtInt(productiveHoursYear) + ' hrs';
+    out.hourly.textContent = fmtMoneyDecimal(hourly);
+    out.monthlyRetainer.textContent = fmtMoney(retainerMonthly);
+    out.annualRetainer.textContent = fmtMoney(annualRetainer);
+    out.delta.textContent = fmtMoney(annualRetainer - tec);
+    out.pctOfTec.textContent = fmtPct(pctOfTec);
+    out.reclaimed.textContent = fmtInt(reclaimed) + ' hrs';
+
+    out.kpiSavings.textContent = fmtMoney(savings);
+    out.kpiSavings.classList.toggle('negative', savings < 0);
+
+    if (savings >= 0) {
+      out.kpiSavingsCaption.textContent = 'What you keep by not carrying the full TEC.';
+    } else {
+      out.kpiSavingsCaption.textContent = 'Retainer exceeds TEC. In-house is cheaper on paper.';
+    }
+
+    out.kpiRoi.textContent = fmtPct(roi);
+    out.kpiRoi.classList.toggle('negative', roi < 0);
+
+    // Warning if inputs are inconsistent
+    const overflow = (onboarding + unproductive) > hours && hours > 0;
+    out.warning.classList.toggle('hidden', !overflow);
+  }
+
+  Object.values(inputs).forEach((el) => {
+    el.addEventListener('input', calc);
+    el.addEventListener('change', calc);
+  });
+
+  calc();
+</script>
+</body>
+</html>
